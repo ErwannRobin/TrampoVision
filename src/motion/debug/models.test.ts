@@ -12,7 +12,14 @@ function person(seen: number): PoseDetection {
 
 describe('the models to compare', () => {
   it('are the three MediaPipe sizes and the two experimental engines, each once', () => {
-    expect(POSE_MODELS.map((m) => m.engine)).toEqual(['mediapipe', 'mediapipe', 'mediapipe', 'rtmpose', 'vitpose']);
+    expect(POSE_MODELS.map((m) => m.engine)).toEqual([
+      'mediapipe',
+      'mediapipe',
+      'mediapipe',
+      'rtmpose',
+      'vitpose',
+      'vitpose-repogen',
+    ]);
     expect(new Set(POSE_MODELS.map((m) => m.id)).size).toBe(POSE_MODELS.length);
   });
 });

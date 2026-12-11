@@ -146,6 +146,7 @@ export const chrome: Translation<typeof en> = {
   'setup.engine.rtmpose': 'RTMPose-m (mit Füßen)',
   'setup.engine.rtmpose-x': 'RTMPose-x (hoher Aufwand, langsam)',
   'setup.engine.vitpose': 'ViTPose-B',
+  'setup.engine.vitpose-repogen': 'ViTPose-S (RePoGen)',
   'setup.engineHint':
     'MediaPipe ist das getestete Modell. Die anderen versuchen, den Athleten dort zu verfolgen, wo MediaPipe ihn verliert. Sie liefern nur 2D-Punkte: kein 3D, also keine Schätzung der Schraube. Sie brauchen ihre Modelldateien und sind langsamer.',
   'setup.fps': 'Bildrate des Videos',

@@ -142,6 +142,7 @@ export const chrome: Translation<typeof en> = {
   'setup.engine.rtmpose': 'RTMPose-m（足あり）',
   'setup.engine.rtmpose-x': 'RTMPose-x（高精度・低速）',
   'setup.engine.vitpose': 'ViTPose-B',
+  'setup.engine.vitpose-repogen': 'ViTPose-S (RePoGen)',
   'setup.engineHint':
     'MediaPipe は検証済みのモデルです。ほかのモデルは、MediaPipe が選手を見失う場面で追跡できるか試すものです。2Dの点のみで3Dはなく、ひねりの推定は使えません。モデルファイルが必要で、処理も遅くなります。',
   'setup.fps': '動画のフレームレート',
