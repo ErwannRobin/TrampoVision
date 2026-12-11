@@ -137,6 +137,10 @@ pose-eval: node_modules ## Check the choice of the jumper on a real clip (needs 
 	@test -d node_modules/playwright-core || npm i --no-save playwright-core
 	npx vite-node scripts/pose-eval.ts $(FILE) $(if $(MASKED),--masked) $(if $(ZOOM),--zoom) $(if $(GPU),--gpu) $(if $(FOCUSED),--focused) $(if $(NOLOOKS),--no-looks) $(if $(SHEET),--sheet $(SHEET)) $(if $(EVERY),--every $(EVERY)) $(if $(RATE),--rate $(RATE)) $(if $(POSES),--poses $(POSES)) $(if $(ATHLETES),--athletes $(ATHLETES)) $(if $(CACHE),--cache $(CACHE)) $(if $(MAX),--max $(MAX))
 
+pose-bench: node_modules ## Score the top-down pose models against RTMPose-x on real clips (needs Chrome): [CLIPS="a.mp4 b.mp4"] [CPU=1] [RATE=5] [BOXES=2] [MAX=s] [MODELS=ref,a,b] [CACHE=f.json]
+	@test -d node_modules/playwright-core || npm i --no-save playwright-core
+	npx vite-node scripts/pose-bench.ts $(CLIPS) $(if $(CPU),--cpu) $(if $(RATE),--rate $(RATE)) $(if $(BOXES),--boxes $(BOXES)) $(if $(MAX),--max $(MAX)) $(if $(MODELS),--models $(MODELS)) $(if $(CACHE),--cache $(CACHE))
+
 ##@ Review Worker
 
 worker-check: node_modules ## Typecheck the Worker (worker/)
