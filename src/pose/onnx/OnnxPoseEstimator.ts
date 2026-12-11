@@ -51,6 +51,13 @@ async function decodeRtmpose(outputs: Ort.InferenceSession.OnnxValueMapType, nam
   return decodeSimcc(x, y, s.keypoints, s.binsX, s.binsY);
 }
 
+/** ViTPose: heatmaps `[N, 17, 64, 48]` for a 192 × 256 crop. */
+async function decodeVitpose(outputs: Ort.InferenceSession.OnnxValueMapType, names: readonly string[], spec: Spec) {
+  const heat = outputs[names[0]];
+  const [, keypoints, height, width] = heat.dims;
+  return decodeHeatmaps((await heat.getData()) as Float32Array, keypoints, height, width, spec.inputW, spec.inputH);
+}
+
 const SPECS = {
   // RTMPose-m, body7 pre-training, Halpe 26 points (feet included). From OpenMMLab's rtmlib release; see scripts/fetch-assets.mjs.
   rtmpose: {
@@ -79,11 +86,17 @@ const SPECS = {
     map: COCO17,
     inputW: 192,
     inputH: 256,
-    async decode(outputs, names, spec) {
-      const heat = outputs[names[0]];
-      const [, keypoints, height, width] = heat.dims;
-      return decodeHeatmaps((await heat.getData()) as Float32Array, keypoints, height, width, spec.inputW, spec.inputH);
-    },
+    decode: decodeVitpose,
+  },
+  // ViTPose-small (classic decoder), COCO 17 points, trained on COCO plus synthetic people in rare poses and camera views (RePoGen,
+  // github.com/MiraPurkrabek/RePoGen, GPL-3.0). Same input and output as ViTPose-B. Not downloaded: scripts/export-repogen.py makes it.
+  'vitpose-repogen': {
+    name: 'ViTPose-S RePoGen + YOLOX-s',
+    file: 'vitpose_small_repogen.onnx',
+    map: COCO17,
+    inputW: 192,
+    inputH: 256,
+    decode: decodeVitpose,
   },
 } satisfies Record<string, Spec>;
 

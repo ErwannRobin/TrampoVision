@@ -7,6 +7,7 @@ TrampoVision's own code is MIT (see `LICENSE`). It downloads and uses the follow
 | [MediaPipe Tasks Vision](https://github.com/google-ai-edge/mediapipe) and the Pose Landmarker models (lite, full, heavy) | Pose estimation (default)                   | Apache-2.0                       |
 | [RTMPose / MMPose](https://github.com/open-mmlab/mmpose)                                                                 | Experimental pose engine                    | Apache-2.0                       |
 | [ViTPose](https://github.com/ViTAE-Transformer/ViTPose)                                                                  | Experimental pose engine                    | Apache-2.0                       |
+| [RePoGen](https://github.com/MiraPurkrabek/RePoGen) weights (ViTPose-S), exported to ONNX by `scripts/export-repogen.py` | Experimental pose engine (not downloaded)   | GPL-3.0                          |
 | [YOLOX](https://github.com/Megvii-BaseDetection/YOLOX)                                                                   | Person detector of the experimental engines | Apache-2.0                       |
 | [ONNX Runtime Web](https://github.com/microsoft/onnxruntime)                                                             | Runs the ONNX models                        | MIT                              |
 | [FFmpeg](https://ffmpeg.org/) via [@ffmpeg/core](https://github.com/ffmpegwasm/ffmpeg.wasm)                              | Video decoding and export                   | LGPL/GPL (ffmpeg), MIT (wrapper) |

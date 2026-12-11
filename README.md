@@ -667,7 +667,7 @@ The same list is on the About page. The links are in `src/ui/About.tsx`; the tex
 
 ## Experimental pose engines
 
-Advanced tools on, Settings → Analysis → **Experimental → Pose model** picks the engine that finds the body points. **MediaPipe** (default) is the one the whole app was built and checked with. **RTMPose-m** and **ViTPose-B** are there to test whether another model follows the athlete where MediaPipe loses them (upside down, tucked, blurred). Off by default; with the advanced tools off, MediaPipe is always used.
+Advanced tools on, Settings → Analysis → **Experimental → Pose model** picks the engine that finds the body points. **MediaPipe** (default) is the one the whole app was built and checked with. **RTMPose-m**, **ViTPose-B** and **ViTPose-S (RePoGen)** are there to test whether another model follows the athlete where MediaPipe loses them (upside down, tucked, blurred). Off by default; with the advanced tools off, MediaPipe is always used.
 
 How it works (`src/pose/onnx/`): a person detector (YOLOX-s) finds the people, a top-down pose model reads a 192 × 256 crop of each, and the points are converted to the 33-point BlazePose layout the rest of the app reads. They run with ONNX Runtime Web (WebGPU when "Use the GPU" is on and the browser has it, else WebAssembly), and are loaded only when picked. The engine used is saved in the analysis (`backend`).
 
@@ -675,6 +675,8 @@ How it works (`src/pose/onnx/`): a person detector (YOLOX-s) finds the people, a
 | ------- | ------------------------- | ----------------------------------------------------------------------------------------- |
 | RTMPose | Halpe 26 (COCO 17 + feet) | Heels and toe tips yes; fingers no                                                        |
 | ViTPose | COCO 17                   | No heels, toes or fingers (the center of mass leaves those segments out and renormalizes) |
+
+**ViTPose-S (RePoGen)** (`vitpose-repogen`) is ViTPose-small trained on COCO plus synthetic people in rare poses and unusual camera views ([RePoGen](https://github.com/MiraPurkrabek/RePoGen), Purkrábek and Matas, FG 2024, GPL-3.0). Same input and output as ViTPose-B, a 97 MB file instead of 344 MB. Its authors release PyTorch weights only, so `fetch-assets` does not download it: `scripts/export-repogen.py` rebuilds the network in plain PyTorch, loads the weights and writes `public/models/vitpose_small_repogen.onnx` (the commands are at the top of the script; `assets-upload` then uploads it). Checked: the ONNX file gives the same heatmaps as PyTorch, and on one COCO photo it puts the points within 2 crop pixels of ViTPose-B upright, with a mean score of 0.72 against ViTPose-B's 0.63 with the photo turned upside down. Not checked: trampoline clips, and whether it beats MediaPipe or RTMPose-x on them.
 
 Files: `npm run fetch-assets` downloads `yolox_s.onnx`, `rtmpose_m_halpe26.onnx`, `rtmpose_x_halpe26_384x288.onnx` (the second look) and `vitpose_base_simple.onnx` into `public/models/` (a failed download only prints a warning; the app then says which file is missing). With an asset host, `npm run assets-upload` uploads them and the ONNX Runtime wasm too.
 

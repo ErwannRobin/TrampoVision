@@ -20,6 +20,7 @@ export const POSE_MODELS: readonly PoseModel[] = [
   { id: 'mediapipe-heavy', label: 'MediaPipe heavy', engine: 'mediapipe', variant: 'heavy' },
   { id: 'rtmpose', label: 'RTMPose-m', engine: 'rtmpose', variant: 'full' },
   { id: 'vitpose', label: 'ViTPose-B', engine: 'vitpose', variant: 'full' },
+  { id: 'vitpose-repogen', label: 'ViTPose-S (RePoGen)', engine: 'vitpose-repogen', variant: 'full' },
 ];
 
 /** The model ticked when the page opens: the app's own. */
