@@ -63,6 +63,8 @@ export const chrome: Translation<typeof en> = {
     'Langsamer, hält die Analyse aber auf dem Springer statt auf einer Hilfestellung oder einem Trainer.',
   'landing.secondHint':
     'Langsamer: Wo das Posenmodell unsicher ist, liest ein stärkeres Modell diese Bilder erneut, und beide Lesungen werden zusammengeführt. Beim ersten Mal 200 MB Download.',
+  'landing.ultraHint':
+    'Am genauesten und mit Abstand am langsamsten: Jedes Bild wird in alle Richtungen gedreht und gelesen, dann wird die ganze Übung auf einmal entschlüsselt. Für einen Athleten. Beim ersten Mal 290 MB Download.',
   'landing.noteCamera':
     'Die besten Ergebnisse liefert eine feststehende, waagerechte Kamera an der Seite, mit dem ganzen Trampolin im Bild und dem Athleten im Blick – vom Absprung des ersten bis zur Landung des letzten Elements.',
   'landing.notePrivacy': 'Läuft in Ihrem Browser. Das Video verlässt Ihr Gerät nie.',
@@ -109,6 +111,13 @@ export const chrome: Translation<typeof en> = {
   'setup.secondSwitch': 'Schwierige Momente mit RTMPose-x erneut lesen',
   'setup.secondText':
     'Die Analyse prüft, wie gut das Posenmodell den Athleten gelesen hat. Wo es unsicher ist (kopfüber, gehockt, kurz verloren), liest ein langsameres, stärkeres Modell diese Bilder erneut, und beide Lesungen werden zusammengeführt. Das dauert länger, und beim ersten Mal wird ein Modell von 200 MB geladen.',
+  'setup.ultra': 'Ultra-Modus',
+  'setup.ultraSwitch': 'Ultra: alles tun, um die Übung zu erkennen',
+  'setup.ultraText':
+    'Für eine Übung, die unter schlechten Bedingungen gefilmt wurde (weit weg, unscharf, bewegte Kamera). Das Bild wird in acht Richtungen gedreht, damit das Posenmodell einen Athleten kopfüber lesen kann; dann werden Saltos und Schrauben der ganzen Übung gemeinsam bestimmt. Er folgt einem Athleten und ersetzt den Bewegungsdetektor und den zweiten Blick. Lassen Sie die Seite währenddessen offen; beim ersten Mal werden 290 MB Modelle geladen.',
+  'setup.ultraPhone': 'Braucht einen Computer: Ein Telefon oder Tablet ist nicht leistungsfähig genug.',
+  'setup.ultraSlow':
+    'Dieser Browser hat kein WebGPU, die Grafikkarte kann also nicht genutzt werden: Es funktioniert, dauert für eine ganze Übung aber Stunden. Versuchen Sie ein aktuelles Chrome oder Edge.',
   'setup.review': 'Prüfung',
   'setup.reviewSwitch': 'Analysierte Sprünge zur Prüfung senden',
   'setup.reviewText':
@@ -192,6 +201,13 @@ export const chrome: Translation<typeof en> = {
   'busy.analyzingLive': 'Ihre Übung wird analysiert…',
   'busy.second': 'Zweiter Blick: Bild {done} von {total}',
   'busy.secondLive': 'Zweiter Blick auf die schwierigen Momente…',
+  'busy.ultra.scan': 'Ultra, Schritt 1 von 3: Athlet wird gesucht, Bild {done} von {total}',
+  'busy.ultra.scanLive': 'Schritt 1 von 3: Athlet wird gesucht…',
+  'busy.ultra.read': 'Ultra, Schritt 2 von 3: Pose wird in allen Lagen gelesen, Bild {done} von {total}',
+  'busy.ultra.readLive': 'Schritt 2 von 3: Pose wird in allen Lagen gelesen…',
+  'busy.ultra.again': 'Ultra, Schritt 3 von 3: unsichere Momente werden erneut gelesen, Bild {done} von {total}',
+  'busy.ultra.againLive': 'Schritt 3 von 3: unsichere Momente werden erneut gelesen…',
+  'busy.ultraLeft': '{left} (alle drei Schritte)',
   'busy.half': 'Zur Hälfte geschafft',
   'busy.runningOn': 'Läuft auf {backend}',
   'busy.stays': 'Ihr Video bleibt auf diesem Gerät.',
@@ -199,6 +215,8 @@ export const chrome: Translation<typeof en> = {
   'busy.ready': 'Bereit zur Analyse. Ihr Video bleibt auf diesem Gerät.',
   'eta.almost': 'Fast fertig',
   'eta.seconds': 'Noch etwa {s} s',
+  'eta.hours': 'Noch etwa {h} h',
+  'eta.hoursMinutes': 'Noch etwa {h} h {m} min',
   'eta.minutes': 'Noch etwa {m} min',
   'eta.minutesSeconds': 'Noch etwa {m} min {s} s',
 
@@ -283,6 +301,9 @@ export const chrome: Translation<typeof en> = {
     'Das maskierte Video konnte nicht geöffnet werden; das Posenmodell liest deshalb das Originalvideo (der Hintergrund wird nicht ausgeblendet).',
   'app.motionPageSettings':
     'Analysiert mit den Einstellungen der Seite des Bewegungsdetektors (Schwellen, Maske, Zoom und Posenmodell), nicht mit denen der App.',
+  'app.ultra': { one: 'Ultra-Modus: {n} Flug gelesen.', other: 'Ultra-Modus: {n} Flüge gelesen.' },
+  'app.ultraNone':
+    'Ultra-Modus: In diesem Clip wurde kein Sprung erkannt. Angezeigte Sprünge stammen allein aus dem Skelett.',
   'app.fpsAssumed': 'Die Bildrate konnte nicht gemessen werden; es werden 30 fps angenommen.',
   'app.secondLook':
     'Zweiter Blick: {frames} Bilder von RTMPose-x erneut gelesen. {both} Lesungen bestätigt, {replaced} korrigiert, {added} ergänzt, wo der Athlet fehlte.',

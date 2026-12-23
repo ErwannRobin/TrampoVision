@@ -229,7 +229,11 @@ export async function estimateFps(video: HTMLVideoElement, timeoutMs = 5000): Pr
     .filter((d) => d > 1e-4);
   if (deltas.length < 3) return null;
   deltas.sort((a, b) => a - b);
-  const measured = 1 / deltas[Math.floor(deltas.length / 2)];
+  return commonFps(1 / deltas[Math.floor(deltas.length / 2)]);
+}
+
+/** The usual frame rate a measured one stands for, or the measured one when it is near none. */
+export function commonFps(measured: number): number {
   const nearest = COMMON_FPS.reduce((best, f) => (Math.abs(f - measured) < Math.abs(best - measured) ? f : best));
   return Math.abs(nearest - measured) / nearest < 0.06 ? nearest : Math.round(measured * 100) / 100;
 }

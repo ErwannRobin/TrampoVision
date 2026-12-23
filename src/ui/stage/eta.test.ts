@@ -38,6 +38,9 @@ describe('formatRemaining', () => {
     expect(formatRemaining(60)).toBe('About 1 min left');
     expect(formatRemaining(95)).toBe('About 1 min 35 s left');
     expect(formatRemaining(300)).toBe('About 5 min left');
+    expect(formatRemaining(755)).toBe('About 13 min left');
+    expect(formatRemaining(3500)).toBe('About 1 h left');
+    expect(formatRemaining(10_130)).toBe('About 2 h 50 min left');
   });
 
   it('does not count down to nothing', () => {

@@ -10,6 +10,7 @@ import { DemoSkeleton } from './DemoSkeleton';
 import { DatasetBar, EvaluationReport } from './EvaluationView';
 import type { LibraryClip } from '../sync/library';
 import { canShare, type Example } from '../sync/share';
+import type { UltraSwitch } from '../ultra/device';
 import type { Sample } from '../video/sample';
 import { useMediaQuery } from './hooks';
 import { Icon, Menu, Switch, type IconName } from './kit';
@@ -42,6 +43,8 @@ export interface LandingProps {
   /** The second look: the frames the pose model read badly are read again by a stronger model (the same choice as in the settings). */
   secondLook: boolean;
   onSecondLook: (on: boolean) => void;
+  /** The ultra mode (the same choice as in the settings): it takes the place of the two above. */
+  ultra: UltraSwitch;
 }
 
 /** A link to a tool that has a page of its own (the advanced tools): its icon, its name and a line about it. */
@@ -132,6 +135,7 @@ export function Landing({
   onMotion,
   secondLook,
   onSecondLook,
+  ultra,
 }: LandingProps) {
   const hasDataset = advanced && dataset.records.length > 0;
   // A phone or a tablet can film right away; a computer picks a file.
@@ -184,12 +188,29 @@ export function Landing({
           <p className="landing__hint">{t('landing.drop')}</p>
           {/* Chosen before the clip: the analysis starts as soon as one is picked. */}
           <div className="landing__option">
-            <Switch checked={motion} onChange={onMotion} disabled={busy} label={t('setup.motionSwitch')} />
+            <Switch checked={motion} onChange={onMotion} disabled={busy || ultra.on} label={t('setup.motionSwitch')} />
             <small>{t('landing.followHint')}</small>
           </div>
           <div className="landing__option">
-            <Switch checked={secondLook} onChange={onSecondLook} disabled={busy} label={t('setup.secondSwitch')} />
+            <Switch
+              checked={secondLook}
+              onChange={onSecondLook}
+              disabled={busy || ultra.on}
+              label={t('setup.secondSwitch')}
+            />
             <small>{t('landing.secondHint')}</small>
+          </div>
+          <div className="landing__option">
+            <Switch
+              checked={ultra.on}
+              onChange={ultra.onChange}
+              disabled={busy || ultra.support === 'phone'}
+              label={t('setup.ultraSwitch')}
+            />
+            <small>
+              {ultra.support === 'phone' ? t('setup.ultraPhone') : t('landing.ultraHint')}
+              {ultra.support === 'slow' && ` ${t('setup.ultraSlow')}`}
+            </small>
           </div>
           {advanced && (
             <label className="landing__link">
