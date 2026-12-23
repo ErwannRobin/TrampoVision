@@ -116,6 +116,8 @@ export const classifier: Translation<typeof en> = {
   'ev.facing.note': '顔 {face}、膝 {knee}、足 {foot}（各 -1 = 左 … +1 = 右）',
   'ev.poseQuality.label': '滞空中の姿勢品質',
   'ev.poseQuality.note': '測定できた関節は1、補間は0.6、補正は0.4、欠損は0として計算',
+  'ev.ultra.halfTwists': 'ハーフひねりの数',
+  'ev.ultra.facingNote': '踏み切り前に選手が向いている画面上の側',
   'ev.temporal.label': '軌跡の一致度',
   'ev.twistSource.label': 'ひねりの出典',
   'ev.twistSource.pose3d': '3D姿勢',
@@ -218,6 +220,7 @@ export const classifier: Translation<typeof en> = {
   'sum.noPlausible':
     'もっともらしい候補がありません。最も近いのは {name}（軌跡の一致 {sim}、構造 {structure}）です。{reason}',
   'sum.named': '{name}（{certainty}、{conf}）：測定値は {measured}。想定される軌跡との一致は {sim}。',
+  'sum.ultra': '{name}（{certainty}、{conf}）：ウルトラモードが演技全体から読み取った結果です。測定値は {measured}。',
   'sum.assumedDirection': '{summary}方向（前方か後方か）は次の理由で仮定しました：{reason}。',
   'sum.directionUnknown': '{n} 回宙返り、{twist}、{position}。方向（前方か後方か）を判別できません：{reason}。',
   'sum.directionUnknownTemporal':

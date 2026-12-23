@@ -62,6 +62,8 @@ export const chrome: Translation<typeof en> = {
   'landing.followHint': '時間はかかりますが、補助者やコーチではなくジャンパーを分析し続けます。',
   'landing.secondHint':
     '時間はかかります。姿勢モデルが不確かな場面を、より強力なモデルで読み直し、二つの結果を統合します。初回は 200 MB をダウンロードします。',
+  'landing.ultraHint':
+    '最も正確ですが、最も時間がかかります。各フレームをあらゆる向きに回して読み取り、演技全体を一度に解読します。対象は選手一人です。初回は 290 MB をダウンロードします。',
   'landing.noteCamera':
     '最良の結果を得るには、カメラを横から水平に固定し、トランポリン全体を画角に収め、最初の技の踏み切りから最後の技の着地まで選手が映るようにしてください。',
   'landing.notePrivacy': 'ブラウザー上で動作します。動画が端末の外に出ることはありません。',
@@ -106,6 +108,13 @@ export const chrome: Translation<typeof en> = {
   'setup.secondSwitch': '難しい場面を RTMPose-x で読み直す',
   'setup.secondText':
     '姿勢モデルが選手をどれだけ正しく読めたかを確認します。自信のない場面（逆さま、抱え込み、一瞬見失ったとき）は、より遅く強力なモデルがそのフレームを読み直し、二つの読み取りを統合します。時間がかかり、初回は 200 MB のモデルをダウンロードします。',
+  'setup.ultra': 'ウルトラモード',
+  'setup.ultraSwitch': 'ウルトラ：演技の認識に全力を尽くす',
+  'setup.ultraText':
+    '条件の悪い映像（遠い、ぶれている、カメラが動く）向けです。逆さまの選手も姿勢モデルが読めるように映像を 8 方向に回し、演技全体の宙返りとひねりをまとめて求めます。追うのは選手一人で、モーション検出と再確認の代わりになります。解析中はページを開いたままにしてください。初回は 290 MB のモデルをダウンロードします。',
+  'setup.ultraPhone': 'パソコンが必要です。スマートフォンやタブレットでは性能が足りません。',
+  'setup.ultraSlow':
+    'このブラウザーには WebGPU がなく、グラフィックスカードを使えません。動作はしますが、演技全体には数時間かかります。最新の Chrome か Edge をお試しください。',
   'setup.review': '確認',
   'setup.reviewSwitch': '解析したジャンプを確認用に送信',
   'setup.reviewText':
@@ -186,6 +195,13 @@ export const chrome: Translation<typeof en> = {
   'busy.analyzingLive': '演技を解析しています…',
   'busy.second': '再確認：フレーム {done} / {total}',
   'busy.secondLive': '難しい場面をもう一度確認しています…',
+  'busy.ultra.scan': 'ウルトラ、手順 1/3：選手を探しています。フレーム {done} / {total}',
+  'busy.ultra.scanLive': '手順 1/3：選手を探しています…',
+  'busy.ultra.read': 'ウルトラ、手順 2/3：あらゆる向きで姿勢を読み取っています。フレーム {done} / {total}',
+  'busy.ultra.readLive': '手順 2/3：あらゆる向きで姿勢を読み取っています…',
+  'busy.ultra.again': 'ウルトラ、手順 3/3：不確かな場面を読み直しています。フレーム {done} / {total}',
+  'busy.ultra.againLive': '手順 3/3：不確かな場面を読み直しています…',
+  'busy.ultraLeft': '{left}（3 つの手順すべて）',
   'busy.half': '半分まで進みました',
   'busy.runningOn': '{backend} で実行中',
   'busy.stays': '動画はこの端末の外に出ません。',
@@ -193,6 +209,8 @@ export const chrome: Translation<typeof en> = {
   'busy.ready': '解析の準備ができました。動画はこの端末の外に出ません。',
   'eta.almost': 'まもなく完了',
   'eta.seconds': '残り約{s}秒',
+  'eta.hours': '残り約{h}時間',
+  'eta.hoursMinutes': '残り約{h}時間{m}分',
   'eta.minutes': '残り約{m}分',
   'eta.minutesSeconds': '残り約{m}分{s}秒',
 
@@ -275,7 +293,13 @@ export const chrome: Translation<typeof en> = {
     'このブラウザーでは元のファイルをデコードできないため、ブラウザー内で H.264（最大720p）に変換しました。',
   'app.maskedFallback': 'マスク済みの動画を開けなかったため、姿勢モデルは元の動画を読み取ります（背景は隠れません）。',
   'app.motionPageSettings':
-    'アプリの設定ではなく、動き検出ページの設定（しきい値、マスク、ズーム、姿勢モデル）で解析しました。',
+    'アプリの設定ではなく、モーション検出ページの設定（しきい値、マスク、ズーム、姿勢モデル）で解析しました。',
+  'app.ultra': {
+    one: 'ウルトラモード：{n} 回のジャンプを読み取りました。',
+    other: 'ウルトラモード：{n} 回のジャンプを読み取りました。',
+  },
+  'app.ultraNone':
+    'ウルトラモード：この動画ではジャンプを認識できませんでした。表示されるジャンプがあれば、骨格だけから求めたものです。',
   'app.fpsAssumed': 'フレームレートを測定できなかったため、30 fps と仮定します。',
   'app.secondLook':
     '再確認：RTMPose-x が {frames} フレームを読み直しました。{both} 件を確認、{replaced} 件を修正、選手が見えなかった所に {added} 件を追加。',

@@ -8,6 +8,9 @@ import { extractJump } from './jumpFeatures';
 import { twistContextOf } from './twistContext';
 import type { Twist2dAnalysis } from './twist2d';
 import { twistTrajectory } from './twistTrajectory';
+import { classifierOf, flightAt } from '../ultra/classifier';
+import { twistOf, withFlight } from '../ultra/features';
+import type { UltraRoutine } from '../ultra/routine';
 import type { JumpSkillResult, SkillClassifier } from './types';
 
 export interface SkillAnalysis {
@@ -33,6 +36,8 @@ export function analyzeSkills(
   options: {
     config?: DeepPartial<SkillConfig>;
     classifier?: SkillClassifier;
+    /** The routine of the ultra mode, when it made the track: it then names the jumps, and its counts take the place of the ones made here. */
+    ultra?: UltraRoutine;
     twist?: TwistAnalysis | null;
     /** The twist read from the 2D skeleton (`analyzeTwist2d`): used when the 3D one is missing or not reliable, and as a second opinion otherwise. */
     twist2d?: Twist2dAnalysis | null;
@@ -43,15 +48,17 @@ export function analyzeSkills(
   } = {},
 ): SkillAnalysis {
   const config = mergeSkillConfig(options.config);
-  const classifier = options.classifier ?? temporalClassifier;
+  const classifier = options.classifier ?? classifierOf(options) ?? temporalClassifier;
   const frames = computeFrameShape(result, config);
   const jumps = result.jumps.cycles.map<JumpSkillResult>((cycle, i) => {
-    const { features, sequence } = extractJump(result, frames, cycle, config);
+    const flight = options.ultra ? flightAt(options.ultra, cycle.apexTimeS) : null;
+    const { features: measured, sequence } = extractJump(result, frames, cycle, config);
+    const features = flight ? withFlight(measured, flight) : measured;
     const estimate = options.twist?.jumps[i];
     const trajectory = estimate
       ? twistTrajectory(options.twist?.frames ?? null, result.time, cycle, config.sequenceSamples)
       : null;
-    const twist = twistContextOf(estimate, trajectory, options.twist2d?.jumps[i]);
+    const twist = flight ? twistOf(flight) : twistContextOf(estimate, trajectory, options.twist2d?.jumps[i]);
     const examples = validExamples(options.references ?? []);
     const references = options.videoId
       ? excludeSelf(examples, { videoId: options.videoId, apexS: cycle.apexTimeS })

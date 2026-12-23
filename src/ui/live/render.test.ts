@@ -6,6 +6,7 @@ import { buildSession, type JumpLabel } from '../../coaching/session';
 import { figureOf } from '../../dataset/movementLabel';
 import { analyzeSkills } from '../../skills/analyzeSkills';
 import { mannequinRoutine } from '../../skills/testMannequin';
+import type { UltraSupport, UltraSwitch } from '../../ultra/device';
 import { Landing } from '../Landing';
 import { SettingsDialog, type SettingsDialogProps } from '../chrome/SettingsDialog';
 import { ElementPicker, nextMovement, twistName } from './ElementPicker';
@@ -198,6 +199,12 @@ describe('choosing a skill part by part', () => {
   });
 });
 
+const ultraSwitch = (on: boolean, support: UltraSupport = 'ready'): UltraSwitch => ({
+  on,
+  onChange: () => {},
+  support,
+});
+
 describe('the first screen', () => {
   const dataset = {
     ready: true,
@@ -210,7 +217,14 @@ describe('the first screen', () => {
     clear: async () => {},
     importText: async () => ({ added: 0, updated: 0, kept: 0 }),
   } as never;
-  const landing = (advanced: boolean, motion = true, secondLook = false, withSamples = true, listed = 0) =>
+  const landing = (
+    advanced: boolean,
+    motion = true,
+    secondLook = false,
+    withSamples = true,
+    listed = 0,
+    ultra = ultraSwitch(false),
+  ) =>
     renderToStaticMarkup(
       createElement(Landing, {
         onFile: () => {},
@@ -233,6 +247,7 @@ describe('the first screen', () => {
         onMotion: () => {},
         secondLook,
         onSecondLook: () => {},
+        ultra,
       }),
     );
 
@@ -270,6 +285,29 @@ describe('the first screen', () => {
     expect(landing(false, false, true)).toMatch(/role="switch"[^>]*checked=""/);
   });
 
+  it('offers the ultra mode, which takes the place of the motion detector and the second look', () => {
+    const name = 'Ultra: do everything to recognise the set';
+    const screen = (ultra: UltraSwitch) => landing(false, true, true, false, 0, ultra);
+    /** The switches, in order: the motion detector, the second look, the ultra mode. */
+    const switches = (html: string) =>
+      html.match(/<input[^>]*role="switch"[^>]*>/g)!.map((s) => s.includes('disabled'));
+    const off = screen(ultraSwitch(false));
+    expect(off).toContain(name);
+    expect(switches(off)).toEqual([false, false, false]);
+    expect(switches(screen(ultraSwitch(true)))).toEqual([true, true, false]);
+    expect(off).not.toContain('Needs a computer');
+    expect(off).not.toContain('no WebGPU');
+  });
+
+  it('cannot be turned on on a phone, and says it is slow without WebGPU', () => {
+    const phone = landing(false, false, false, false, 0, ultraSwitch(false, 'phone'));
+    expect(phone).toContain('Needs a computer');
+    expect(phone.match(/<input[^>]*role="switch"[^>]*>/g)!.at(-1)).toContain('disabled');
+    const slow = landing(false, false, false, false, 0, ultraSwitch(false, 'slow'));
+    expect(slow).toContain('This browser has no WebGPU');
+    expect(slow.match(/<input[^>]*role="switch"[^>]*>/g)!.at(-1)).not.toContain('disabled');
+  });
+
   it('links the motion detector only with the advanced tools', () => {
     const html = landing(true);
     expect(html).toContain('href="/motion.html"');
@@ -302,6 +340,7 @@ describe('the first screen', () => {
             onMotion: () => {},
             secondLook: false,
             onSecondLook: () => {},
+            ultra: ultraSwitch(false),
           }),
         );
       expect(render(true)).toContain('href="/moderation.html"');
@@ -339,6 +378,7 @@ describe('the settings', () => {
     onMotion: () => {},
     secondLook: false,
     onSecondLook: () => {},
+    ultra: ultraSwitch(false),
     fps: 30,
     onFps: () => {},
     backend: '',
@@ -368,6 +408,16 @@ describe('the settings', () => {
     onOpenSeries: () => {},
     appearance: 'system',
     onAppearance: () => {},
+  });
+
+  it('has the ultra mode, with what it costs, and why it is not for this device when it is not', () => {
+    const html = (ultra: UltraSwitch) =>
+      renderToStaticMarkup(createElement(SettingsDialog, { ...props(false), ultra }));
+    expect(html(ultraSwitch(true))).toContain('Ultra: do everything to recognise the set');
+    expect(html(ultraSwitch(true))).toContain('290 MB');
+    expect(html(ultraSwitch(true))).not.toContain('Needs a computer');
+    expect(html(ultraSwitch(false, 'phone'))).toContain('Needs a computer');
+    expect(html(ultraSwitch(false, 'slow'))).toContain('This browser has no WebGPU');
   });
 
   it('keeps the athlete, the advanced switch and the appearance, and hides the engine and the trampoline', () => {

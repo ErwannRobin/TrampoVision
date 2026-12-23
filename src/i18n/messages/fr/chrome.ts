@@ -62,6 +62,8 @@ export const chrome: Translation<typeof en> = {
   'landing.followHint': 'Plus lent, mais garde l’analyse sur le sauteur, pas sur une parade ou un entraîneur.',
   'landing.secondHint':
     'Plus lent : là où le modèle de pose hésite, un modèle plus fort relit ces images et les deux lectures sont fusionnées. 200 Mo à télécharger la première fois.',
+  'landing.ultraHint':
+    'Le plus précis, et de loin le plus lent : chaque image est lue en la tournant dans tous les sens, puis tout l’enchaînement est décodé d’un coup. Pour un seul athlète. 290 Mo à télécharger la première fois.',
   'landing.noteCamera':
     'Les meilleurs résultats s’obtiennent avec une caméra fixe et bien horizontale, placée sur le côté, avec tout le trampoline dans le cadre et l’athlète visible de l’impulsion de la première figure jusqu’à la réception de la dernière.',
   'landing.notePrivacy': 'Fonctionne dans votre navigateur. La vidéo ne quitte jamais votre appareil.',
@@ -109,6 +111,13 @@ export const chrome: Translation<typeof en> = {
   'setup.secondSwitch': 'Relire les moments difficiles avec RTMPose-x',
   'setup.secondText':
     'L’analyse vérifie si le modèle de pose a bien lu l’athlète. Là où il hésite (tête en bas, groupé, perdu un instant), un modèle plus lent et plus fort relit ces images et les deux lectures sont fusionnées. C’est plus long, et la première fois un modèle de 200 Mo est téléchargé.',
+  'setup.ultra': 'Mode ultra',
+  'setup.ultraSwitch': 'Ultra : tout faire pour reconnaître l’enchaînement',
+  'setup.ultraText':
+    'Pour un enchaînement filmé dans de mauvaises conditions (de loin, flou, caméra qui bouge). L’image est tournée de huit façons pour que le modèle de pose lise un athlète tête en bas, puis les saltos et les vrilles de tout l’enchaînement sont calculés ensemble. Il suit un seul athlète et remplace le détecteur de mouvement et le second regard. Laissez la page ouverte pendant l’analyse ; la première fois, 290 Mo de modèles sont téléchargés.',
+  'setup.ultraPhone': 'Il faut un ordinateur : un téléphone ou une tablette n’est pas assez puissant.',
+  'setup.ultraSlow':
+    'Ce navigateur n’a pas WebGPU, la carte graphique ne peut donc pas servir : cela fonctionne, mais comptez des heures pour un enchaînement complet. Essayez un Chrome ou un Edge récent.',
   'setup.review': 'Vérification',
   'setup.reviewSwitch': 'Envoyer les sauts analysés pour vérification',
   'setup.reviewText':
@@ -191,6 +200,13 @@ export const chrome: Translation<typeof en> = {
   'busy.analyzingLive': 'Analyse de votre enchaînement…',
   'busy.second': 'Second regard : image {done} sur {total}',
   'busy.secondLive': 'Second regard sur les moments difficiles…',
+  'busy.ultra.scan': 'Ultra, étape 1 sur 3 : recherche de l’athlète, image {done} sur {total}',
+  'busy.ultra.scanLive': 'Étape 1 sur 3 : recherche de l’athlète…',
+  'busy.ultra.read': 'Ultra, étape 2 sur 3 : lecture de la pose dans tous les sens, image {done} sur {total}',
+  'busy.ultra.readLive': 'Étape 2 sur 3 : lecture de la pose dans tous les sens…',
+  'busy.ultra.again': 'Ultra, étape 3 sur 3 : relecture des moments douteux, image {done} sur {total}',
+  'busy.ultra.againLive': 'Étape 3 sur 3 : relecture des moments douteux…',
+  'busy.ultraLeft': '{left} (les trois étapes)',
   'busy.half': 'À mi-parcours',
   'busy.runningOn': 'Exécution sur {backend}',
   'busy.stays': 'Votre vidéo reste sur cet appareil.',
@@ -198,6 +214,8 @@ export const chrome: Translation<typeof en> = {
   'busy.ready': 'Prête à être analysée. Votre vidéo reste sur cet appareil.',
   'eta.almost': 'Presque terminé',
   'eta.seconds': 'Environ {s} s restantes',
+  'eta.hours': 'Environ {h} h restantes',
+  'eta.hoursMinutes': 'Environ {h} h {m} min restantes',
   'eta.minutes': 'Environ {m} min restantes',
   'eta.minutesSeconds': 'Environ {m} min {s} s restantes',
 
@@ -283,6 +301,9 @@ export const chrome: Translation<typeof en> = {
     'La vidéo masquée n’a pas pu être ouverte : le modèle de pose lit donc la vidéo d’origine (l’arrière-plan n’est pas masqué).',
   'app.motionPageSettings':
     'Analyse faite avec les réglages de la page du détecteur de mouvement (ses seuils, son masque, son zoom et son modèle de pose), pas ceux de l’app.',
+  'app.ultra': { one: 'Mode ultra : {n} vol lu.', other: 'Mode ultra : {n} vols lus.' },
+  'app.ultraNone':
+    'Mode ultra : aucun saut reconnu dans cette vidéo. Les sauts affichés, s’il y en a, viennent du squelette seul.',
   'app.fpsAssumed': 'Impossible de mesurer la cadence : 30 im/s sont supposées.',
   'app.secondLook':
     'Second regard : {frames} images relues par RTMPose-x. {both} lectures confirmées, {replaced} corrigées, {added} ajoutées là où l’athlète manquait.',

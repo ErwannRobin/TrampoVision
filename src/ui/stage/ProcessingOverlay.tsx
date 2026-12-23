@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { t, tx } from '../../i18n';
 import { Button, ProgressRing } from '../kit';
-import type { Status } from '../types';
-import { estimateRemaining, formatRemaining, progressMilestone } from './eta';
+import type { AnalysisPass, Status } from '../types';
+import { estimateRemaining, formatRemaining, progressMilestone, roundRemaining } from './eta';
 
 export interface ProcessingOverlayProps {
   status: Status;
@@ -29,12 +29,20 @@ const loadingText = () => ({
   model: t('busy.model'),
 });
 
-/** Milliseconds since the analysis began, kept across renders so the estimate has something to work from. */
-function useElapsed(active: boolean) {
+/** What is said of a pass: with the count of frames (advanced view), and in plain words. */
+const passText = (pass?: AnalysisPass) =>
+  !pass
+    ? ({ counted: 'busy.analyzing', live: 'busy.analyzingLive' } as const)
+    : pass === 'second'
+      ? ({ counted: 'busy.second', live: 'busy.secondLive' } as const)
+      : ({ counted: `busy.${pass}`, live: `busy.${pass}Live` } as const);
+
+/** Seconds since this pass of the analysis began (each counts from 0 at its own speed), kept across renders so the estimate has something to work from. */
+function useElapsed(pass: string | null) {
   const started = useRef<number | null>(null);
   useEffect(() => {
-    started.current = active ? performance.now() : null;
-  }, [active]);
+    started.current = pass !== null ? performance.now() : null;
+  }, [pass]);
   return () => (started.current === null ? 0 : (performance.now() - started.current) / 1000);
 }
 
@@ -53,7 +61,7 @@ export function announcement(status: Status): string {
     return milestoneText(progress, start);
   }
   if (status.kind === 'analyzing') {
-    const start = status.pass === 'second' ? t('busy.secondLive') : t('busy.analyzingLive');
+    const start = t(passText(status.pass).live);
     return milestoneText(status.total > 0 ? status.done / status.total : 0, start);
   }
   return '';
@@ -92,7 +100,7 @@ export function ProcessingOverlay({
   onCancel,
 }: ProcessingOverlayProps) {
   const analyzing = status.kind === 'analyzing';
-  const elapsed = useElapsed(analyzing);
+  const elapsed = useElapsed(analyzing ? (status.pass ?? 'first') : null);
 
   if (status.kind === 'loading') {
     const converting = status.stage === 'converting';
@@ -120,7 +128,8 @@ export function ProcessingOverlay({
 
   if (status.kind === 'analyzing') {
     const progress = status.total > 0 ? status.done / status.total : 0;
-    const left = estimateRemaining(elapsed(), progress);
+    const left = status.leftS === undefined ? estimateRemaining(elapsed(), progress) : roundRemaining(status.leftS);
+    const said = left === null ? null : formatRemaining(left);
     return (
       <div className="busy">
         <div className="busy__panel">
@@ -129,15 +138,15 @@ export function ProcessingOverlay({
           </ProgressRing>
           <p className="busy__title">
             {advanced
-              ? tx(status.pass === 'second' ? 'busy.second' : 'busy.analyzing', {
+              ? tx(passText(status.pass).counted, {
                   done: <span className="num">{status.done}</span>,
                   total: <span className="num">{status.total}</span>,
                 })
-              : t(status.pass === 'second' ? 'busy.secondLive' : 'busy.analyzingLive')}
+              : t(passText(status.pass).live)}
           </p>
           {/* The line keeps its place while there is nothing to say yet, so the panel does not jump when the estimate comes. */}
           <p className="busy__text" aria-hidden={left === null || undefined}>
-            {left === null ? '\u00a0' : formatRemaining(left)}
+            {said === null ? '\u00a0' : status.leftS === undefined ? said : t('busy.ultraLeft', { left: said })}
           </p>
           <p className="busy__text">{advanced && backend ? t('busy.runningOn', { backend }) : t('busy.stays')}</p>
           <Button variant="secondary" onClick={onCancel}>

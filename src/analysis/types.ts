@@ -1,4 +1,5 @@
 import type { Keypoint, WorldPoint } from '../pose/types';
+import type { UltraRoutine } from '../ultra/routine';
 import type { TrampolineCalibration } from './calibration';
 import type { JumpAnalysis } from './jumpCycles';
 import type { StabilizeStats } from './stabilize';
@@ -21,6 +22,8 @@ export interface PoseTrack {
    */
   world?: (WorldPoint[] | null)[];
   backend: string;
+  /** The routine as the ultra mode read it, when the track comes from it: its flights set the jumps, and its answers name them. */
+  ultra?: UltraRoutine;
 }
 
 export const JOINT_NAMES = [

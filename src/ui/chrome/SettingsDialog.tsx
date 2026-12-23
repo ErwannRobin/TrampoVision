@@ -19,6 +19,7 @@ import {
 import { syncStatusText } from '../../sync/reviewSync';
 import type { SyncState } from '../../sync/useReviewSync';
 import type { Sample } from '../../video/sample';
+import type { UltraSwitch } from '../../ultra/device';
 import type { Appearance } from '../types';
 
 export interface SettingsDialogProps {
@@ -56,6 +57,8 @@ export interface SettingsDialogProps {
   /** The second look: where the pose model is unsure, RTMPose-x reads the frames again and the readings are merged. Off by default (slower, a 200 MB model). */
   secondLook: boolean;
   onSecondLook: (on: boolean) => void;
+  /** The ultra mode: reads the whole clip every way up and decodes the set at once. It takes the place of the two above. Computers only. */
+  ultra: UltraSwitch;
   fps: number;
   onFps: (fps: number) => void;
   /** Runtime of the pose model once analysis ran ('' before). */
@@ -383,7 +386,7 @@ export function SettingsDialog(props: SettingsDialogProps) {
                   <Switch
                     checked={props.motion}
                     onChange={props.onMotion}
-                    disabled={state.engineLocked}
+                    disabled={state.engineLocked || props.ultra.on}
                     label={t('setup.motionSwitch')}
                   />
                   <p className="settings__status">{t('setup.motionText')}</p>
@@ -395,10 +398,27 @@ export function SettingsDialog(props: SettingsDialogProps) {
                   <Switch
                     checked={props.secondLook}
                     onChange={props.onSecondLook}
-                    disabled={state.engineLocked}
+                    disabled={state.engineLocked || props.ultra.on}
                     label={t('setup.secondSwitch')}
                   />
                   <p className="settings__status">{t('setup.secondText')}</p>
+                </Block>
+              )}
+
+              {!short && (
+                <Block title={t('setup.ultra')}>
+                  <Switch
+                    checked={props.ultra.on}
+                    onChange={props.ultra.onChange}
+                    disabled={state.engineLocked || props.ultra.support === 'phone'}
+                    label={t('setup.ultraSwitch')}
+                  />
+                  <p className="settings__status">{t('setup.ultraText')}</p>
+                  {props.ultra.support !== 'ready' && (
+                    <p className="settings__status">
+                      {t(props.ultra.support === 'phone' ? 'setup.ultraPhone' : 'setup.ultraSlow')}
+                    </p>
+                  )}
                 </Block>
               )}
 

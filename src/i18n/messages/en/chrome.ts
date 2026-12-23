@@ -69,6 +69,8 @@ export const chrome = {
   'landing.followHint': 'Slower, but keeps the analysis on the jumper, not on a spotter or a coach.',
   'landing.secondHint':
     'Slower: where the pose model is unsure, a stronger one reads those frames again and the two readings are merged. 200 MB to download the first time.',
+  'landing.ultraHint':
+    'The most accurate, and by far the slowest: every frame is read with the picture turned every way, then the whole set is decoded at once. For one athlete. 290 MB to download the first time.',
   'landing.noteCamera':
     'Best results come from a fixed, level camera at the side, with the whole trampoline in frame and the athlete in view from the takeoff of the first skill to the landing of the last.',
   'landing.notePrivacy': 'Runs in your browser. The video never leaves your device.',
@@ -116,6 +118,13 @@ export const chrome = {
   'setup.secondSwitch': 'Read the hard moments again with RTMPose-x',
   'setup.secondText':
     'The analysis checks how well the pose model read the athlete. Where it is unsure (upside down, tucked, lost for a moment), a slower, stronger model reads those frames again and the two readings are merged. It takes longer, and the first time it downloads a 200 MB model.',
+  'setup.ultra': 'Ultra mode',
+  'setup.ultraSwitch': 'Ultra: do everything to recognise the set',
+  'setup.ultraText':
+    'For a routine filmed in poor conditions (far away, blurred, a moving camera). The picture is turned eight ways so that the pose model reads an athlete who is upside down, then the twists and somersaults of the whole set are worked out together. It follows one athlete, and takes the place of the motion detector and the second look. Leave the page open while it runs; the first time, it downloads 290 MB of models.',
+  'setup.ultraPhone': 'Needs a computer: a phone or a tablet is not powerful enough.',
+  'setup.ultraSlow':
+    'This browser has no WebGPU, so the graphics card cannot be used: it works, but expect hours for a full routine. Try a recent Chrome or Edge.',
   'setup.review': 'Review',
   'setup.reviewSwitch': 'Send analyzed jumps for review',
   'setup.reviewText':
@@ -198,6 +207,13 @@ export const chrome = {
   'busy.analyzingLive': 'Reading your set…',
   'busy.second': 'Second look: frame {done} of {total}',
   'busy.secondLive': 'Taking a second look at the hard moments…',
+  'busy.ultra.scan': 'Ultra, step 1 of 3: finding the athlete, frame {done} of {total}',
+  'busy.ultra.scanLive': 'Step 1 of 3: finding the athlete…',
+  'busy.ultra.read': 'Ultra, step 2 of 3: reading the pose every way up, frame {done} of {total}',
+  'busy.ultra.readLive': 'Step 2 of 3: reading the pose every way up…',
+  'busy.ultra.again': 'Ultra, step 3 of 3: reading the doubtful moments again, frame {done} of {total}',
+  'busy.ultra.againLive': 'Step 3 of 3: reading the doubtful moments again…',
+  'busy.ultraLeft': '{left} (all three steps)',
   'busy.half': 'Halfway there',
   'busy.runningOn': 'Running on {backend}',
   'busy.stays': 'Your video stays on this device.',
@@ -205,6 +221,8 @@ export const chrome = {
   'busy.ready': 'Ready to analyze. Your video stays on this device.',
   'eta.almost': 'Almost done',
   'eta.seconds': 'About {s} s left',
+  'eta.hours': 'About {h} h left',
+  'eta.hoursMinutes': 'About {h} h {m} min left',
   'eta.minutes': 'About {m} min left',
   'eta.minutesSeconds': 'About {m} min {s} s left',
 
@@ -292,6 +310,9 @@ export const chrome = {
     'The masked video could not be opened, so the pose model reads the original video (the background is not hidden).',
   'app.motionPageSettings':
     'Analyzed with the settings of the motion detector page (its thresholds, mask, zoom and pose model), not those of the app.',
+  'app.ultra': { one: 'Ultra mode: {n} flight read.', other: 'Ultra mode: {n} flights read.' },
+  'app.ultraNone':
+    'Ultra mode: no jump was recognised in this clip. The jumps shown, if any, come from the skeleton alone.',
   'app.fpsAssumed': 'Could not measure the frame rate, so 30 fps is assumed.',
   'app.secondLook':
     'Second look: {frames} frames read again by RTMPose-x. {both} readings confirmed, {replaced} corrected, {added} added where the athlete was missing.',

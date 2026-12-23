@@ -77,7 +77,9 @@ export function estimateRotation(
   const oL = valueAt(time, orientation, cycle.landingTimeS);
   if (oT === null || oL === null) return NONE;
 
-  const totalDeg = oL - oT;
+  // Counted by the ultra mode, from bed to bed: that count is the answer, and the checks below still say how the skeleton turned.
+  const seenDeg = oL - oT;
+  const totalDeg = cycle.counted && cycle.rotationDeg !== null ? cycle.rotationDeg : seenDeg;
   const nearest = Math.round(Math.abs(totalDeg) / cfg.stepDeg) * cfg.stepDeg;
   const residual = Math.abs(totalDeg) - nearest;
 
@@ -114,7 +116,7 @@ export function estimateRotation(
   let crossCheckDiff: number | null = null;
   let crossCheck = 1;
   if (lT !== null && lL !== null) {
-    crossCheckDiff = lL - lT - totalDeg;
+    crossCheckDiff = lL - lT - seenDeg;
     const d = Math.abs(crossCheckDiff);
     crossCheck = d <= 30 ? 1 : d <= 90 ? 1 - 0.6 * ((d - 30) / 60) : 0.3;
   }
