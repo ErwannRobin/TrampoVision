@@ -25,6 +25,17 @@ const csp = (extraOrigins: string[]) =>
     "worker-src 'self' blob:",
   ].join('; ');
 
+/**
+ * Cross-origin isolation: the browser only lets WebAssembly run on several threads in a page that asks for it, and ONNX Runtime then takes
+ * up to 4. `credentialless` rather than `require-corp`: Safari ignores it and stays as it was. Nothing of ours is in its way: whatever
+ * comes from another origin (the review service, the asset host) is asked for with CORS, and videos are played from blobs. On Vercel the same
+ * headers come from vercel.json (a test keeps the two alike); a host that does not send them gives one thread, and nothing else changes.
+ */
+export const isolation = {
+  'Cross-Origin-Opener-Policy': 'same-origin',
+  'Cross-Origin-Embedder-Policy': 'credentialless',
+};
+
 const installedVersion = (pkg: string): string =>
   JSON.parse(readFileSync(join('node_modules', pkg, 'package.json'), 'utf8')).version;
 
@@ -116,6 +127,8 @@ export default defineConfig(({ mode }) => ({
       input: { main: 'index.html', review: 'review.html', motion: 'motion.html', moderation: 'moderation.html' },
     },
   },
+  server: { headers: isolation },
+  preview: { headers: isolation },
   optimizeDeps: { exclude: ['@ffmpeg/ffmpeg'] },
   test: {
     environment: 'node',
