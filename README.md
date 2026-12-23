@@ -13,7 +13,7 @@ Two guides are also online, in the same four languages: a [friendly introduction
 - [How it works in short](#how-it-works-in-short)
 - [Run](#run) and [Live view](#live-view-the-default) (the default screen) and [Use (advanced)](#use-advanced)
 - [Languages](#languages) and [Pipeline and code map](#pipeline-and-code-map)
-- [What is computed](#what-is-computed), [Skill recognition](#skill-recognition-prototype), [3D pose and twist](#3d-pose-and-twist-experimental), [Second look](#second-look-checking-the-pose-and-two-models-merged) and [Motion detector](#motion-detector-experimental)
+- [What is computed](#what-is-computed), [Skill recognition](#skill-recognition-prototype), [3D pose and twist](#3d-pose-and-twist-experimental), [Second look](#second-look-checking-the-pose-and-two-models-merged), [Ultra mode](#ultra-mode) and [Motion detector](#motion-detector-experimental)
 - [Validation workflow](#validation-workflow-dataset-evaluation-failure-cases), [Review service](#review-service-optional), [Fast skills](#fast-skills-a-flight-read-as-a-flight) and [Accuracy](#accuracy-what-has-and-has-not-been-checked)
 - [Limitations](#limitations-please-read), [Inspiration, rules and related work](#inspiration-rules-and-related-work) and [Asset host](#asset-host)
 
@@ -138,6 +138,7 @@ video ─► extractPoseTrack ─► PoseTrack ─► stabilizePose ─► compu
 | `src/pose/engines.ts`, `src/pose/onnx/`                            | Experimental pose engines (RTMPose, ViTPose) on ONNX Runtime Web, behind the same interface. See "Experimental pose engines".                                                                                                         |
 | `src/pose/bench/`, `scripts/pose-bench.ts`                         | The pose benchmark: `make pose-bench` runs the top-down models on the same person boxes of real clips in headless Chrome and scores them against RTMPose-x, with their speed. Results: `docs/pose-bench.md`.                          |
 | `src/analysis/poseCheck.ts`, `refinePose.ts`, `src/pose/fusion.ts` | The second look: how well the pose model read the athlete (no labels), RTMPose-x reading the doubtful frames again in the athlete's box, and the two readings merged. See "Second look".                                              |
+| `src/ultra/`                                                       | The ultra mode: the clip read every way up and the whole set decoded at once. `analyze.ts` is the analysis (no browser in it), `browser.ts` runs it in the page, `classifier.ts` names the jumps from it. See "Ultra mode".           |
 | `src/analysis/stabilize.ts`                                        | Low-confidence gating, glitch rejection, gap filling in the athlete's own frame, confidence-weighted smoothing, per-joint state.                                                                                                      |
 | `src/analysis/signal.ts`                                           | Median, spike mask, gap filling (linear / quadratic), weighted Savitzky–Golay-style fits, peak finder, angle unwrapping.                                                                                                              |
 | `src/analysis/com.ts`                                              | Segment-based COM (14 segments, de Leva-style mass fractions).                                                                                                                                                                        |
@@ -713,7 +714,28 @@ Checked on the video: in the synchro clip both athletes turn a full back somersa
 
 `make eval-fusion FIRST=mediapipe.json SECOND=rtmpose.json` replays the check and the merge offline from two saved analyses of the same clip (`ALL=1` merges every frame). On the earlier RTMPose-m exports of the same clips the merge was insensitive to its weights (the decisions come from the agreement and from which model found the athlete), and merging every frame instead of the doubtful ones changed nothing measurable.
 
-**Limits.** The second model needs WebGPU to be quick: on WebAssembly (no cross-origin isolation, so one thread) one RTMPose-x read took about 2 s in Node, and the flip test reads twice. Not measured on a phone. It reads only where MediaPipe or its own previous reading saw the athlete: an athlete MediaPipe never found (the competition clip filmed from behind the end deck) stays unfound. The check flags most of a routine of somersaults (they are doubtful by themselves), so on such clips the second look reads 79 to 96% of the frames. RTMPose gives no 3D: frames taken from it have no twist reading. The asset host must have `rtmpose_x_halpe26_384x288.onnx` (`npm run assets-upload`); without it the second look says it could not run and the analysis stays MediaPipe's.
+**Limits.** The second model needs WebGPU to be quick: on WebAssembly one RTMPose-x read took about 2 s on one thread in Node, and the flip test reads twice. Not measured on a phone. It reads only where MediaPipe or its own previous reading saw the athlete: an athlete MediaPipe never found (the competition clip filmed from behind the end deck) stays unfound. The check flags most of a routine of somersaults (they are doubtful by themselves), so on such clips the second look reads 79 to 96% of the frames. RTMPose gives no 3D: frames taken from it have no twist reading. The asset host must have `rtmpose_x_halpe26_384x288.onnx` (`npm run assets-upload`); without it the second look says it could not run and the analysis stays MediaPipe's.
+
+## Ultra mode
+
+For a set filmed in poor conditions (far away, blurred, a camera that moves), when the time it takes does not matter. How it works and how to check it in Node: [docs/ultra-mode.md](docs/ultra-mode.md).
+
+**Turn it on.** On the first screen or in Settings: _Ultra: do everything to recognise the set_ (off by default; remembered on the device as `trampovision.ultra`). The next clip is then read by the ultra mode in place of MediaPipe, the motion detector and the second look. The screen shows its three steps (find the athlete, read the pose every way up, read the doubtful moments again), and Cancel stops it. It follows one athlete. "Analyze all" in the library keeps its own settings.
+
+**What it costs.**
+
+- 290 MB of models the first time: `yolox_s.onnx`, `rtmpose_m_halpe26.onnx` and `rtmpose_x_halpe26_384x288.onnx`, the files of the pose engines and of the second look (`npm run fetch-assets`).
+- A computer. The switch is off on a phone or a tablet.
+- WebGPU, in practice (a recent Chrome or Edge). Without it the models run on WebAssembly: 5 to 14 seconds a frame, measured in headless Chrome on a busy 4-core machine, so hours for a full set, and the page answers slowly. The time on a real graphics card has not been measured yet.
+- Several threads on WebAssembly need a cross-origin isolated page. The dev server (`vite.config.ts`) and Vercel (`vercel.json`) send the two headers (`Cross-Origin-Opener-Policy: same-origin`, `Cross-Origin-Embedder-Policy: credentialless`), and ONNX Runtime then takes up to 4 threads by itself; elsewhere, and in Safari, it stays on one. The results are the same; how much quicker it is has not been measured on a free machine. A popup or an iframe of another site added one day would have to work with these headers.
+- The next frame of the video is fetched while the models work on the one before (`ahead.ts`): going to a frame of a 1080p clip took 0.2 to 0.4 s without hardware decoding, more than a graphics card needs for the models of the first step.
+- The time left on screen is for the three steps together (`estimate.ts`), from the speed of the models on this computer, then from the frames read.
+- The frame rate is checked with a few seeks (`checkedFps`): a busy computer skips frames when it plays the clip, and measures the rate too low.
+- Clips at 100 frames a second or more are read at 50 to 60, and pictures larger than 1920 pixels are read at 1920.
+
+**Checked in the browser** on one short cut of a Paris 2024 final (`v-c09f2b9f8ba9`, from 4.6 s, two skills): the same two skills as the Node scripts read in the whole clip, front triple with 1½ twists piked and back triple with a full twist piked. The three models give the same numbers on WebGPU (a software adapter), on WebAssembly with 1, 2 and 4 threads and in Node: at most 0.00004 apart, no joint moved. Not checked: a full set in the browser, and a real graphics card.
+
+**What the app does with it.** The routine it read is kept in the track (`PoseTrack.ultra`) and in the saved analysis (the `ultra` field of the JSON; an older file has none, and one that cannot be read is ignored), so the history, a shared clip and "Save analysis" keep it. Its flights are the jumps of the analysis: `detectJumps` looks for the takeoff, the apex and the landing inside each of them, so a lost athlete can neither split nor hide a jump. `src/ultra/classifier.ts` names each jump with the flight it belongs to; the turns, the twists, the position and the angle of the trunk shown on screen are those of the same flight (`features.ts`, `followedTrunk` in `computeAnalysis.ts`), so they cannot contradict the name; a jump outside the routine, or a movement that is not in the element table (¾ or 1¼ somersault), goes to the usual classifier.
 
 ## Motion detector
 
