@@ -38,7 +38,7 @@ export interface FigElement extends Movement {
 
 export const SOMERSAULT_MAX = 3;
 /** Largest number of half twists modelled for a somersault count (index = somersaults). */
-export const MAX_HALF_TWISTS = [3, 6, 6, 4] as const;
+export const MAX_HALF_TWISTS = [3, 6, 8, 6] as const;
 
 const POSITIONS: KnownPosition[] = ['tuck', 'pike', 'straight'];
 

@@ -124,6 +124,8 @@ export const classifier: Translation<typeof en> = {
   'ev.facing.note': 'Gesicht {face}, Knie {knee}, Fuß {foot} (jeweils -1 = links … +1 = rechts)',
   'ev.poseQuality.label': 'Posenqualität im Flug',
   'ev.poseQuality.note': 'gemessene Gelenke zählen 1, interpolierte 0,6, korrigierte 0,4, fehlende 0',
+  'ev.ultra.halfTwists': 'Halbe Schrauben',
+  'ev.ultra.facingNote': 'Bildseite, zu der der Athlet vor dem Absprung blickt',
   'ev.temporal.label': 'Bahnübereinstimmung',
   'ev.twistSource.label': 'Schraube aus',
   'ev.twistSource.pose3d': '3D-Pose',
@@ -238,6 +240,7 @@ export const classifier: Translation<typeof en> = {
   'sum.noPlausible':
     'Kein plausibler Kandidat: am nächsten liegt {name} ({sim} Bahnübereinstimmung, {structure} strukturell). {reason}',
   'sum.named': '{name} ({certainty}, {conf}): gemessen {measured}; {sim} Übereinstimmung mit der erwarteten Bahn.',
+  'sum.ultra': '{name} ({certainty}, {conf}), aus der ganzen vom Ultra-Modus gelesenen Übung: {measured}.',
   'sum.assumedDirection': '{summary} Die Richtung (vorwärts oder rückwärts) wurde angenommen: {reason}.',
   'sum.directionUnknown':
     '{n} Salto(s), {twist}, {position}; die Richtung (vorwärts oder rückwärts) lässt sich nicht bestimmen: {reason}.',

@@ -156,6 +156,9 @@ export function mergeReadings(a: Reading, b: Reading): Reading | null {
     backend: ta.backend === tb.backend ? ta.backend : `${ta.backend} + ${tb.backend}`,
   };
   if (!world) delete track.world;
+  // The routine of the ultra mode is about the clip, not about one reading of it: the better reading's when both have one.
+  const ultra = better.parsed.track.ultra ?? ta.ultra ?? tb.ultra;
+  if (ultra) track.ultra = ultra;
   const parsed: ParsedSeries = { ...better.parsed, track, tracks: [track] };
   return readingOf(parsed, computeOf(track, parsed));
 }

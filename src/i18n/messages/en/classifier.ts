@@ -127,6 +127,8 @@ export const classifier = {
   'ev.facing.note': 'face {face}, knee {knee}, foot {foot} (each -1 = left … +1 = right)',
   'ev.poseQuality.label': 'Pose quality in flight',
   'ev.poseQuality.note': 'measured joints count 1, interpolated 0.6, corrected 0.4, missing 0',
+  'ev.ultra.halfTwists': 'Half twists',
+  'ev.ultra.facingNote': 'side of the picture the athlete faces before the takeoff',
   'ev.temporal.label': 'Trajectory match',
   'ev.twistSource.label': 'Twist from',
   'ev.twistSource.pose3d': '3D pose',
@@ -242,6 +244,7 @@ export const classifier = {
   'sum.noPlausible':
     'No plausible candidate: the closest is {name} ({sim} trajectory match, {structure} structural). {reason}',
   'sum.named': '{name} ({certainty}, {conf}): measured {measured}; {sim} match to the expected trajectory.',
+  'sum.ultra': '{name} ({certainty}, {conf}), from the whole set read by the ultra mode: {measured}.',
   'sum.assumedDirection': '{summary} The direction (front or back) was assumed: {reason}.',
   'sum.directionUnknown':
     '{n} somersault(s), {twist}, {position}; the direction (front or back) cannot be told: {reason}.',

@@ -57,7 +57,7 @@ export function computeAnalysis(
 ): AnalysisResult {
   const first = analyzeTrack(track, options, stabilized);
   const repaired =
-    options.repairOrientation === false || options.repairFrames === false
+    options.repairOrientation === false || options.repairFrames === false || followedTrunk(track)
       ? null
       : repairTrack(track, first.result, first.rejected, options.minVisibility);
   if (!repaired) return first.result;
@@ -92,6 +92,25 @@ export function computeAnalysis(
     lineOrientation: first.result.lineOrientation,
   };
 }
+
+/**
+ * The trunk as the ultra mode followed it through the clip, when it made this track: a surer orientation than any that can be worked out here.
+ * It picked the skeleton of each frame to go with it, so there is no frame to repair either.
+ */
+const followedTrunk = (track: PoseTrack): number[] | null => {
+  const trunk = track.ultra?.trunk;
+  return trunk && trunk.length === track.frames.length ? trunk : null;
+};
+
+/** `values` made continuous: each one moved by whole turns to be as near as possible to `to(i)`. */
+const nearest = (values: ArrayLike<number>, to: (i: number, out: Float64Array) => number): Float64Array => {
+  const out = nanSeries(values.length);
+  for (let i = 0; i < values.length; i++) {
+    const near = to(i, out);
+    out[i] = Number.isFinite(near) ? values[i] + 360 * Math.round((near - values[i]) / 360) : values[i];
+  }
+  return out;
+};
 
 /** A raw frame whose own trunk points this far from the orientation the tracker settled on is turned over, degrees. */
 const TURNED_OVER_DEG = 130;
@@ -344,8 +363,9 @@ function analyzeTrack(
     lineMadeUp[i] = trunkMadeUp[i] || madeUp(i, [LM.L_ANKLE, LM.R_ANKLE]) || madeUp(i, [LM.NOSE]) ? 1 : 0;
   }
   // The flights, found a first time on the orientation as measured: only there can the trunk have been turned over by the pose model.
+  const followed = followedTrunk(track);
   const tracked = (() => {
-    if (opts.repairOrientation === false) return null;
+    if (opts.repairOrientation === false || followed) return null;
     const first = detectJumps({
       fps,
       time: Float64Array.from(track.times),
@@ -353,6 +373,7 @@ function analyzeTrack(
       vy,
       x,
       orientation: unwrapDegrees(trunk),
+      known: track.ultra?.flights,
     });
     const inFlight = Uint8Array.from(first.phase, (p) => (p === PHASE.ground || p === PHASE.unknown ? 0 : 1));
     return {
@@ -370,9 +391,13 @@ function analyzeTrack(
     };
   })();
   const trunkTrack = tracked?.trunk ?? plainOrientation(trunk);
+  // Between two frames the body turns by less than half a turn, so the nearest value is the right one.
+  if (followed) trunkTrack.orientation = nearest(followed, (i, out) => (i ? out[i - 1] : NaN));
   const orientation = trunkTrack.orientation;
   // The body line is made continuous the same way, on its own: it is the independent check of the trunk's rotation (see skills/rotation.ts).
-  const lineOrientation = (tracked?.line ?? plainOrientation(line)).orientation;
+  const lineOrientation = followed
+    ? nearest(line, (i) => orientation[i])
+    : (tracked?.line ?? plainOrientation(line)).orientation;
   const firstOrientation = orientation.find(Number.isFinite) ?? 0;
   const rotation = orientation.map((r) => r - firstOrientation);
   const angularVelocity = localPolyFit(rotation, velWindow).slope.map((s) => s * fps);
@@ -387,7 +412,7 @@ function analyzeTrack(
 
   // 6. Jump cycles: takeoff, apex, landing, phases, rotation counts.
   const time = Float64Array.from(track.times);
-  const jumps = detectJumps({ fps, time, height, vy, x, orientation });
+  const jumps = detectJumps({ fps, time, height, vy, x, orientation, known: track.ultra?.flights });
 
   // 7. Summary.
   const finite = (a: Float64Array) => Array.from(a).filter(Number.isFinite);

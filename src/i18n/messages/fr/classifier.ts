@@ -124,6 +124,8 @@ export const classifier: Translation<typeof en> = {
   'ev.facing.note': 'visage {face}, genou {knee}, pied {foot} (de -1 = gauche à +1 = droite)',
   'ev.poseQuality.label': 'Qualité de la pose en vol',
   'ev.poseQuality.note': 'articulations mesurées : 1, interpolées : 0,6, corrigées : 0,4, manquantes : 0',
+  'ev.ultra.halfTwists': 'Demi-vrilles',
+  'ev.ultra.facingNote': 'côté de l’image vers lequel l’athlète regarde avant l’impulsion',
   'ev.temporal.label': 'Correspondance de trajectoire',
   'ev.twistSource.label': 'Vrille issue de',
   'ev.twistSource.pose3d': 'pose 3D',
@@ -239,6 +241,7 @@ export const classifier: Translation<typeof en> = {
     'Aucun candidat plausible : le plus proche est {name} ({sim} de correspondance de trajectoire, {structure} de structure). {reason}',
   'sum.named':
     '{name} ({certainty}, {conf}) : mesuré {measured} ; {sim} de correspondance avec la trajectoire attendue.',
+  'sum.ultra': '{name} ({certainty}, {conf}), d’après l’enchaînement entier lu par le mode ultra : {measured}.',
   'sum.assumedDirection': '{summary} La direction (avant ou arrière) a été supposée : {reason}.',
   'sum.directionUnknown':
     '{n} salto(s), {twist}, {position} ; la direction (avant ou arrière) ne peut pas être établie : {reason}.',

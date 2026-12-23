@@ -28,7 +28,25 @@ export interface JumpInput {
   x: Float64Array;
   /** Continuous (unwrapped) body orientation, degrees. NaN = no data. */
   orientation: Float64Array;
+  /**
+   * The flights when something surer than the height curve has found them (the ultra mode), each between the middles of the bed contacts
+   * around it, seconds. They are then the jumps: one apex is looked for inside each, and the height curve can neither split nor skip one.
+   */
+  known?: readonly KnownFlight[];
 }
+
+export interface KnownFlight {
+  fromS: number;
+  toS: number;
+  /** Somersaults, signed (clockwise in the picture > 0), when they were counted too: they are then those of the jump, bed to bed. */
+  turns?: number;
+}
+
+/** Half of a bed contact, seconds: where a known flight starts and ends when the height curve does not show it. */
+const HALF_CONTACT_S = 0.15;
+/** The takeoff is at most this long after the middle of the contact (and this share of the flight), the landing as long before the next one. */
+const MAX_HALF_CONTACT_S = 0.4;
+const MAX_HALF_CONTACT_SHARE = 0.35;
 
 export interface JumpOptions {
   /** A jump needs the center of mass to rise at least this much above the valley before it. */
@@ -87,6 +105,8 @@ export interface JumpCycle {
   quarterTurns: number | null;
   /** Whole somersaults completed (quarter turns / 4, toward zero). */
   completedRotations: number | null;
+  /** The rotation was counted by the ultra mode (`KnownFlight.turns`), from bed to bed. */
+  counted?: boolean;
   /** Free-fall check: acceleration fitted to the middle of the flight. ~9.81 when the scale is right. */
   impliedGravityMps2: number | null;
   /** True when both takeoff and landing were found. */
@@ -244,16 +264,22 @@ const nearestIndex = (time: Float64Array, t: number) =>
  *    then refined to the instant where free fall (a = -g) starts / ends (see `refineBoundary`).
  *  - Ascent / descent are the stretches between those events; every other frame is on the bed.
  *  - No flight is longer than `maxFlightS`: a longer one is looked for again near its apex, else dropped.
+ *  - With `known` flights (the ultra mode), those are the jumps: the same events are looked for, but inside each of them.
  *
  * A clip that starts or ends in the air still reports the jump, with takeoff or landing left null.
  */
 export function detectJumps(input: JumpInput, options: Partial<JumpOptions> = {}): JumpAnalysis {
   const o = { ...DEFAULT_JUMP_OPTIONS, ...options };
   const { fps, time, height, vy, x, orientation } = input;
+  const known = input.known ?? [];
   const n = height.length;
   const dt = 1 / fps;
 
-  const apexes = findPeaks(height, o.minRiseM, Math.max(1, Math.round(o.minApexSeparationS * fps)));
+  // A peak inside a known flight is that flight; the others (before the first contact, after the last) stay as they are found.
+  const knownAt = (t: number) => known.some((f) => t >= f.fromS && t <= f.toS);
+  const apexes = findPeaks(height, o.minRiseM, Math.max(1, Math.round(o.minApexSeparationS * fps))).filter(
+    (a) => !knownAt(time[a]),
+  );
   const firstFinite = height.findIndex(Number.isFinite);
   // Half of the longest flight, in samples: a takeoff or a landing is never further than that from the apex.
   const reach = Math.round(0.5 * o.maxFlightS * fps);
@@ -263,6 +289,7 @@ export function detectJumps(input: JumpInput, options: Partial<JumpOptions> = {}
     apex: number;
     takeoff: number | null;
     landing: number | null;
+    known?: KnownFlight;
   }
   const between = (a: number, from: number, to: number): Coarse => {
     const valleyBefore = argExtreme(height, from, a, 'min');
@@ -275,15 +302,21 @@ export function detectJumps(input: JumpInput, options: Partial<JumpOptions> = {}
       landing: ld >= 0 && ld !== valleyAfter ? ld : null,
     };
   };
-  const span = (k: number) => [
-    k === 0 ? Math.max(0, firstFinite) : apexes[k - 1],
-    k === apexes.length - 1 ? n - 1 : apexes[k + 1],
-  ];
+  // Up to the apexes next to it, and never into a known flight.
+  const span = (k: number) => {
+    let from = k === 0 ? Math.max(0, firstFinite) : apexes[k - 1];
+    let to = k === apexes.length - 1 ? n - 1 : apexes[k + 1];
+    for (const f of known) {
+      if (f.toS <= time[apexes[k]]) from = Math.max(from, nearestIndex(time, f.toS));
+      if (f.fromS >= time[apexes[k]]) to = Math.min(to, nearestIndex(time, f.fromS));
+    }
+    return [from, to];
+  };
   const wide = apexes.map((a, k) => between(a, ...(span(k) as [number, number])));
   const flightOf = (c: Coarse) => (c.takeoff === null || c.landing === null ? null : time[c.landing] - time[c.takeoff]);
   const flights = wide.map(flightOf).filter((f) => f !== null);
   const capped = !flights.length || median(flights) <= o.maxFlightS;
-  const coarse: Coarse[] = wide.flatMap((c, k) => {
+  const found: Coarse[] = wide.flatMap((c, k) => {
     const flightS = flightOf(c);
     if (!capped || flightS === null || flightS <= o.maxFlightS) return [c];
     // Too long to be one flight: an apex was missed (the athlete lost high in the air) and the search ran over a bed contact into
@@ -302,6 +335,30 @@ export function detectJumps(input: JumpInput, options: Partial<JumpOptions> = {}
     }
     return takeoff === null || landing === null ? [] : [{ apex: a, takeoff, landing }];
   });
+  const given = known.flatMap((f): Coarse[] => {
+    const [from, to] = [nearestIndex(time, f.fromS), nearestIndex(time, f.toS)];
+    if (to - from < 4) return [];
+    const quarter = Math.round((to - from) / 4);
+    const top = argExtreme(height, from + quarter, to - quarter, 'max');
+    const apex = Number.isFinite(height[top]) ? top : Math.round((from + to) / 2);
+    const most = Math.round(Math.min(MAX_HALF_CONTACT_S * fps, MAX_HALF_CONTACT_SHARE * (to - from), apex - from - 1));
+    const mostAfter = Math.round(
+      Math.min(MAX_HALF_CONTACT_S * fps, MAX_HALF_CONTACT_SHARE * (to - from), to - apex - 1),
+    );
+    const half = Math.round(HALF_CONTACT_S * fps);
+    const takeoff = argExtreme(vy, from, from + most, 'max');
+    const landing = argExtreme(vy, to - mostAfter, to, 'min');
+    return [
+      {
+        apex,
+        takeoff: takeoff > from && Number.isFinite(vy[takeoff]) ? takeoff : from + Math.min(half, most),
+        landing:
+          landing >= 0 && landing < to && Number.isFinite(vy[landing]) ? landing : to - Math.min(half, mostAfter),
+        known: f,
+      },
+    ];
+  });
+  const coarse = [...found, ...given].sort((a, b) => a.apex - b.apex);
 
   // Pass 2: free-fall fit, refined events and metrics.
   const measured: JumpCycle[] = coarse.map((c, k) => {
@@ -311,8 +368,10 @@ export function detectJumps(input: JumpInput, options: Partial<JumpOptions> = {}
     const toLanding = c.landing === null ? (n - 1 - a) * dt : time[c.landing] - tA0;
     const flight = fitFlight(time, height, tA0, 0.7 * Math.min(toTakeoff, toLanding));
     const g = flight && flight.g > 0.4 * GRAVITY && flight.g < 2.5 * GRAVITY ? flight.g : GRAVITY;
-    const tApex = flight ? flight.tApex : tA0;
-    const hApex = flight ? flight.hApex : height[a];
+    // The parabola of a badly read flight can peak anywhere: in a known flight, one that peaks away from its middle is not believed.
+    const believed =
+      flight && (!c.known || Math.abs(flight.tApex - tA0) < 0.2 * (c.known.toS - c.known.fromS)) ? flight : null;
+    const tApex = believed ? believed.tApex : tA0;
 
     const prevLanding = k > 0 ? coarse[k - 1].landing : null;
     const nextTakeoff = k < coarse.length - 1 ? coarse[k + 1].takeoff : null;
@@ -347,8 +406,9 @@ export function detectJumps(input: JumpInput, options: Partial<JumpOptions> = {}
           );
 
     // Fall back to the coarse estimate when the refinement had too little data.
-    const takeoffTimeS = c.takeoff === null ? null : take ? take.time : time[c.takeoff];
-    const landingTimeS = c.landing === null ? null : land ? land.time : time[c.landing];
+    const inside = (t: number) => (c.known ? Math.min(Math.max(t, c.known.fromS), c.known.toS) : t);
+    const takeoffTimeS = c.takeoff === null ? null : inside(take ? take.time : time[c.takeoff]);
+    const landingTimeS = c.landing === null ? null : inside(land ? land.time : time[c.landing]);
     const takeoff = takeoffTimeS === null ? null : Math.min(nearestIndex(time, takeoffTimeS), a - 1);
     const landing = landingTimeS === null ? null : Math.max(nearestIndex(time, landingTimeS), a + 1);
     const takeoffHeightM = take
@@ -362,11 +422,16 @@ export function detectJumps(input: JumpInput, options: Partial<JumpOptions> = {}
         ? null
         : height[landing];
     const both = takeoffTimeS !== null && landingTimeS !== null;
+    // An athlete lost at the top of a known flight: the time in the air tells the height all the same.
+    const lostTop = () =>
+      both && takeoffHeightM !== null ? takeoffHeightM + riseFromFlightTime(landingTimeS! - takeoffTimeS!)! : NaN;
+    const hApex = believed ? believed.hApex : Number.isFinite(height[a]) || !c.known ? height[a] : lostTop();
 
     const rotAt = (t: number | null) => (t === null ? null : interpolateAt(time, orientation, t));
     const oT = rotAt(takeoffTimeS);
     const oL = rotAt(landingTimeS);
-    const rotationDeg = both && oT !== null && oL !== null ? oL - oT : null;
+    const counted = c.known?.turns;
+    const rotationDeg = counted !== undefined ? 360 * counted : both && oT !== null && oL !== null ? oL - oT : null;
     const quarterTurns = rotationDeg === null ? null : Math.round(rotationDeg / 90);
     const xT = takeoffTimeS === null ? null : interpolateAt(time, x, takeoffTimeS);
     const xL = landingTimeS === null ? null : interpolateAt(time, x, landingTimeS);
@@ -397,13 +462,14 @@ export function detectJumps(input: JumpInput, options: Partial<JumpOptions> = {}
       turns: rotationDeg === null ? null : rotationDeg / 360,
       quarterTurns,
       completedRotations: quarterTurns === null ? null : Math.trunc(quarterTurns / 4),
+      ...(counted !== undefined ? { counted: true } : {}),
       impliedGravityMps2: flight ? flight.g : null,
       complete: both,
     };
   });
   // A flight longer than a person can make, even searched near its apex, is not one.
   const cycles = measured
-    .filter((c) => !capped || c.flightTimeS === null || c.flightTimeS <= o.maxFlightS)
+    .filter((c, k) => coarse[k].known || !capped || c.flightTimeS === null || c.flightTimeS <= o.maxFlightS)
     .map((c, index) => ({ ...c, index }));
 
   // Per-sample labels.
@@ -433,15 +499,17 @@ export function detectJumps(input: JumpInput, options: Partial<JumpOptions> = {}
         turnsSinceTakeoff[i] = held;
         completedRotations[i] = heldDone;
       }
-      const base = interpolateAt(time, orientation, c.takeoffTimeS!) ?? orientation[c.takeoff];
+      // A counted rotation goes from bed to bed, so the running count starts on the bed too.
+      const from = c.counted ? known.find((f) => c.apexTimeS >= f.fromS && c.apexTimeS <= f.toS)?.fromS : undefined;
+      const base = interpolateAt(time, orientation, from ?? c.takeoffTimeS!) ?? orientation[c.takeoff];
       const last = c.landing ?? n - 1;
       for (let i = c.takeoff; i <= last; i++) {
         const deg = orientation[i] - base;
         turnsSinceTakeoff[i] = Number.isFinite(deg) ? deg / 360 : NaN;
         completedRotations[i] = Number.isFinite(deg) ? Math.trunc(Math.round(deg / 90) / 4) : 0;
       }
-      held = turnsSinceTakeoff[last];
-      heldDone = completedRotations[last];
+      held = c.counted ? c.turns! : turnsSinceTakeoff[last];
+      heldDone = c.counted ? c.completedRotations! : completedRotations[last];
       cursor = last + 1;
     }
   }

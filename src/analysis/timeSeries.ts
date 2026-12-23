@@ -1,6 +1,8 @@
 import { t } from '../i18n/core';
 import { CORE_LANDMARKS, LANDMARK_COUNT, LANDMARK_NAMES } from '../pose/landmarks';
 import type { Keypoint, WorldPoint } from '../pose/types';
+import type { UltraRoutine } from '../ultra/routine';
+import { parseUltra, ultraToSave } from '../ultra/series';
 import type { TrampolineCalibration } from './calibration';
 import { JUMP_PHASES, type JumpCycle, type JumpPhase } from './jumpCycles';
 import { JOINT_STATE_NAMES } from './stabilize';
@@ -96,6 +98,8 @@ export interface PoseSeries {
   raw: ([number, number, number][] | null)[];
   /** Raw 3D (world) landmarks per frame, [x, y, z, visibility] in meters. Absent in files saved before 3D support. */
   rawWorld?: ([number, number, number, number][] | null)[];
+  /** The routine as the ultra mode read it. Only in the files of analyses made with it. */
+  ultra?: UltraRoutine;
   /**
    * The other athletes of the clip, when there are several: each one is a series of its own. This file's own fields are the
    * first athlete, so a reader that does not know `athletes` still gets one.
@@ -196,6 +200,7 @@ export function buildPoseSeries(result: AnalysisResult, track: PoseTrack, info: 
           ),
         }
       : {}),
+    ...(track.ultra ? { ultra: ultraToSave(track.ultra) } : {}),
   };
 }
 
@@ -259,6 +264,7 @@ function parseOne(data: Partial<PoseSeries>): Omit<ParsedSeries, 'tracks'> {
     if (!Array.isArray(f) || f.length !== LANDMARK_COUNT) throw new Error(t('err.frame3d', { n: LANDMARK_COUNT }));
     return f.map(([x, y, z, visibility]) => ({ x, y, z, visibility }));
   };
+  const ultra = parseUltra(data.ultra);
   const track: PoseTrack = {
     width: source.width,
     height: source.height,
@@ -270,6 +276,7 @@ function parseOne(data: Partial<PoseSeries>): Omit<ParsedSeries, 'tracks'> {
       ? { world: data.rawWorld.map(worldPoints) }
       : {}),
     backend: source.backend,
+    ...(ultra ? { ultra } : {}),
   };
   return {
     track,
